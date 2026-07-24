@@ -21,14 +21,16 @@ Startups y equipos pequeños suelen operar en varias plataformas cloud a la vez.
 
 ## Qué incluye (v1)
 
-| Módulo | Descripción |
-|--------|-------------|
-| **Dashboard** | KPIs de créditos, consumo estimado, runway y proyectos activos |
-| **Créditos por proveedor** | Saldos, % consumido, umbrales de alerta y fechas de expiración |
-| **Alertas inteligentes** | Críticas, warnings e info según consumo y vencimientos |
-| **Postura de seguridad** | Score + checklist priorizado (IAM, secrets, network, billing) |
-| **Directorio de programas** | Catálogo filtrable de créditos oficiales por proveedor |
-| **Tema día / noche** | UI Liquid Glass con persistencia local, optimizada para sesiones largas |
+
+| Módulo                      | Descripción                                                             |
+| --------------------------- | ----------------------------------------------------------------------- |
+| **Dashboard**               | KPIs de créditos, consumo estimado, runway y proyectos activos          |
+| **Créditos por proveedor**  | Saldos, % consumido, umbrales de alerta y fechas de expiración          |
+| **Alertas inteligentes**    | Críticas, warnings e info según consumo y vencimientos                  |
+| **Postura de seguridad**    | Score + checklist priorizado (IAM, secrets, network, billing)           |
+| **Directorio de programas** | Catálogo filtrable de créditos oficiales por proveedor                  |
+| **Tema día / noche**        | UI Liquid Glass con persistencia local, optimizada para sesiones largas |
+
 
 ### Proveedores soportados
 
@@ -47,23 +49,27 @@ GCP · AWS · Vercel · Railway · Supabase
 
 > Sustituye estas imágenes con capturas de tu instancia local o deploy.
 
+
 | Dashboard (modo oscuro) | Directorio de programas |
-|-------------------------|---------------------------|
-| _Captura pendiente_ | _Captura pendiente_ |
+| ----------------------- | ----------------------- |
+| *Captura pendiente*     | *Captura pendiente*     |
+
 
 ---
 
 ## Stack técnico
 
-| Capa | Tecnología |
-|------|------------|
-| Frontend | Next.js 14 App Router, React 18, TypeScript |
-| Estilos | Tailwind CSS, tokens CSS Liquid Glass |
-| Tema | `next-themes` (light / dark sin flash) |
-| Iconos | Lucide React |
-| Spec-driven | OpenSpec (SDD) |
-| Datos v1 | Mock tipado en TypeScript |
-| Backend (fase 2) | FastAPI + PostgreSQL (planificado) |
+
+| Capa             | Tecnología                                  |
+| ---------------- | ------------------------------------------- |
+| Frontend         | Next.js 14 App Router, React 18, TypeScript |
+| Estilos          | Tailwind CSS, tokens CSS Liquid Glass       |
+| Tema             | `next-themes` (light / dark sin flash)      |
+| Iconos           | Lucide React                                |
+| Spec-driven      | OpenSpec (SDD)                              |
+| Datos v1         | Mock tipado en TypeScript                   |
+| Backend (fase 2) | FastAPI + PostgreSQL (planificado)          |
+
 
 ### Prácticas de ingeniería
 
