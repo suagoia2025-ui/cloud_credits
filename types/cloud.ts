@@ -79,3 +79,19 @@ export interface DashboardSummary {
   runwayDays: number;
   activeProjects: number;
 }
+
+export interface SecurityPosture {
+  score: number;
+  passed: number;
+  total: number;
+  pending: SecurityCheck[];
+}
+
+export interface DashboardData {
+  summary: DashboardSummary;
+  creditAccounts: CreditAccount[];
+  projects: Project[];
+  alerts: DashboardAlert[];
+  security: SecurityPosture;
+  securityChecks?: SecurityCheck[];
+}

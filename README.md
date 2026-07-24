@@ -40,20 +40,16 @@ GCP · AWS · Vercel · Railway · Supabase
 
 - Motor de decisión de deploy (wizard multi-cloud)
 - Tracker de retos legales y hackathons
-- Backend FastAPI + Supabase PostgreSQL
-- Integración con APIs de billing en tiempo real
+- Auth JWT + RLS multi-tenant (fase 2.1)
+- Integración con APIs de billing en tiempo real (fase 3)
 
 ---
 
 ## Vista previa
 
-> Sustituye estas imágenes con capturas de tu instancia local o deploy.
+![Dashboard — modo oscuro, KPIs, créditos por proveedor, postura de seguridad y alertas](docs/images/dashboard-dark.png)
 
-
-| Dashboard (modo oscuro) | Directorio de programas |
-| ----------------------- | ----------------------- |
-| *Captura pendiente*     | *Captura pendiente*     |
-
+*Dashboard conectado a FastAPI + PostgreSQL vía `NEXT_PUBLIC_API_URL`.*
 
 ---
 
@@ -63,12 +59,13 @@ GCP · AWS · Vercel · Railway · Supabase
 | Capa             | Tecnología                                  |
 | ---------------- | ------------------------------------------- |
 | Frontend         | Next.js 14 App Router, React 18, TypeScript |
+| Backend          | FastAPI 0.115, Python 3.12, SQLAlchemy 2  |
+| Base de datos    | PostgreSQL 16 (Docker / Supabase-compatible) |
 | Estilos          | Tailwind CSS, tokens CSS Liquid Glass       |
 | Tema             | `next-themes` (light / dark sin flash)      |
 | Iconos           | Lucide React                                |
 | Spec-driven      | OpenSpec (SDD)                              |
-| Datos v1         | Mock tipado en TypeScript                   |
-| Backend (fase 2) | FastAPI + PostgreSQL (planificado)          |
+| Infra local      | Docker Compose (postgres + api)             |
 
 
 ### Prácticas de ingeniería
@@ -87,18 +84,39 @@ GCP · AWS · Vercel · Railway · Supabase
 
 - Node.js 20+
 - npm 10+
+- Docker Desktop (para backend + PostgreSQL)
 
 ### Instalación
 
 ```bash
-git clone <repo-url>
+git clone https://github.com/suagoia2025-ui/cloud_credits
 cd aws_credits
 npm install
-cp .env.example .env.local   # opcional en v1
-npm run dev
+cp .env.example .env.local
+```
+
+### Stack completo (frontend + API + DB)
+
+```bash
+docker compose up --build -d   # PostgreSQL :5433 + API :8000
+npm run dev                    # Frontend :3000
 ```
 
 Abre [http://localhost:3000](http://localhost:3000)
+
+Verifica la API:
+
+```bash
+curl http://localhost:8000/health
+# → {"status":"ok"}
+```
+
+### Solo frontend (mock, sin Docker)
+
+```bash
+# Deja NEXT_PUBLIC_API_URL vacío en .env.local
+npm run dev
+```
 
 ### Scripts
 
@@ -120,28 +138,23 @@ npm run build && npm run start
 ## Estructura del proyecto
 
 ```
-app/
-  (dashboard)/     # Dashboard principal + layout con navegación
-  directory/       # Catálogo de programas de créditos
-  deploy/          # Stub — asesor de deploy (fase 2)
-  challenges/      # Stub — tracker de retos (fase 2)
-components/
-  dashboard/       # Alertas, proveedores, seguridad, acciones rápidas
-  directory/       # Lista y filtros de programas
-  shared/          # GlassCard, KPI, theme toggle
+app/               # Next.js App Router
+backend/           # FastAPI — /health, /api/v1/dashboard, /api/v1/programs
 lib/
-  data/            # Mock data y configuración de proveedores
-  utils/           # Lógica de créditos y utilidades
-types/             # Contratos TypeScript (→ PostgreSQL en fase 2)
-openspec/          # Specs SDD (proposal, design, tasks)
-styles/            # Tokens Liquid Glass (light / dark)
+  api/             # Cliente HTTP con fallback a mock
+  data/            # Mock data (fallback offline)
+  utils/           # Lógica de créditos
+types/             # Contratos TypeScript ↔ API
+openspec/          # Specs SDD (living specs + changes)
+docs/images/       # Capturas del producto
+docker-compose.yml # PostgreSQL + API local
 ```
 
 ---
 
-## Arquitectura de datos (v1)
+## Arquitectura de datos
 
-El modelo cubre cuentas de crédito, proyectos, programas oficiales, checks de seguridad y alertas del dashboard. Los mocks en `lib/data/mock.ts` demuestran el flujo completo; los tipos en `types/cloud.ts` definen el contrato para la API futura.
+El modelo cubre cuentas de crédito, proyectos, programas oficiales, checks de seguridad y alertas del dashboard. Los datos persisten en PostgreSQL; el frontend consume la API con fallback a mock si la API no está disponible.
 
 ```typescript
 // Ejemplo: umbrales y proyección de agotamiento
@@ -159,10 +172,11 @@ securityScore(checks)   // score 0–100 + pendientes priorizados
 Este proyecto sigue **Spec-Driven Development** con [OpenSpec](https://github.com/Fission-AI/OpenSpec):
 
 ```bash
-openspec change validate dashboard-v1-foundation
+openspec validate backend-v2-api          # cambio activo (fase 2)
+openspec list --specs                     # living specs
 ```
 
-Documentación del cambio activo en `openspec/changes/dashboard-v1-foundation/`.
+Documentación en `openspec/changes/` y `openspec/specs/`.
 
 ---
 

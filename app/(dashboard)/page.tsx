@@ -9,10 +9,11 @@ import { ProviderCard } from "@/components/dashboard/provider-card";
 import { QuickActions } from "@/components/dashboard/quick-actions";
 import { SecurityWidget } from "@/components/dashboard/security-widget";
 import { KpiCard } from "@/components/shared/kpi-card";
-import { getDashboardData } from "@/lib/data/mock";
+import { getDashboardDataWithFallback } from "@/lib/api/client";
 
-export default function DashboardPage() {
-  const { summary, creditAccounts, alerts, security } = getDashboardData();
+export default async function DashboardPage() {
+  const { summary, creditAccounts, alerts, security } =
+    await getDashboardDataWithFallback();
 
   return (
     <div className="space-y-8">

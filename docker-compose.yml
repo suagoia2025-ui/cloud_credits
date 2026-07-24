@@ -1,0 +1,32 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: cloud
+      POSTGRES_PASSWORD: cloud
+      POSTGRES_DB: cloud_credits
+    ports:
+      - "5433:5432"  # host 5433 — evita conflicto con PostgreSQL local en 5432
+    volumes:
+      - cloud_credits_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cloud -d cloud_credits"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build:
+      context: ./backend
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql://cloud:cloud@db:5432/cloud_credits
+      ALLOWED_ORIGINS: http://localhost:3000
+      APP_ENV: development
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  cloud_credits_pg:
