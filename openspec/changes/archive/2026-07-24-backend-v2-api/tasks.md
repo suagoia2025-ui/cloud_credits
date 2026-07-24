@@ -30,6 +30,6 @@
 
 ## 6. Verify
 
-- [ ] 6.1 docker-compose up --build works (requires Docker daemon)
+- [x] 6.1 docker-compose up --build works (requires Docker daemon)
 - [x] 6.2 npm run build passes
-- [ ] 6.3 Manual: dashboard loads from API when env set
+- [x] 6.3 Manual: dashboard loads from API when env set
