@@ -1,21 +1,19 @@
-from fastapi import APIRouter, Depends, Query
+from uuid import UUID
+
+from fastapi import APIRouter, Depends, status
 from sqlalchemy.orm import Session
 
-from app.domain.schemas.cloud import CreditProgramResponse, DashboardResponse
+from app.api.v1.dependencies.auth import get_authenticated_db, get_workspace
+from app.domain.models import Workspace
+from app.domain.schemas.cloud import DashboardResponse
 from app.domain.services.dashboard_service import DashboardService
-from app.infrastructure.database import get_db
 
 router = APIRouter(prefix="/api/v1", tags=["dashboard"])
 
 
 @router.get("/dashboard", response_model=DashboardResponse)
-def get_dashboard(db: Session = Depends(get_db)) -> DashboardResponse:
-    return DashboardService(db).get_dashboard()
-
-
-@router.get("/programs", response_model=list[CreditProgramResponse])
-def list_programs(
-    type: str | None = Query(default=None, alias="type"),
-    db: Session = Depends(get_db),
-) -> list[CreditProgramResponse]:
-    return DashboardService(db).list_programs(program_type=type)
+def get_dashboard(
+    workspace: Workspace = Depends(get_workspace),
+    db: Session = Depends(get_authenticated_db),
+) -> DashboardResponse:
+    return DashboardService(db, workspace.id).get_dashboard()

@@ -1,3 +1,5 @@
+from uuid import UUID
+
 from sqlalchemy.orm import Session, selectinload
 
 from app.domain.models import (
@@ -66,23 +68,31 @@ def _map_security(check: SecurityCheck) -> SecurityCheckResponse:
 
 
 class DashboardService:
-    def __init__(self, db: Session) -> None:
+    def __init__(self, db: Session, workspace_id: UUID) -> None:
         self.db = db
+        self.workspace_id = workspace_id
 
     def get_dashboard(self) -> DashboardResponse:
         accounts = (
             self.db.query(CreditAccount)
+            .filter(CreditAccount.workspace_id == self.workspace_id)
             .options(selectinload(CreditAccount.provider))
             .order_by(CreditAccount.external_id)
             .all()
         )
         projects = (
             self.db.query(Project)
+            .filter(Project.workspace_id == self.workspace_id)
             .options(selectinload(Project.providers))
             .order_by(Project.external_id)
             .all()
         )
-        checks = self.db.query(SecurityCheck).order_by(SecurityCheck.id).all()
+        checks = (
+            self.db.query(SecurityCheck)
+            .filter(SecurityCheck.workspace_id == self.workspace_id)
+            .order_by(SecurityCheck.id)
+            .all()
+        )
 
         account_data = [
             CreditAccountData(

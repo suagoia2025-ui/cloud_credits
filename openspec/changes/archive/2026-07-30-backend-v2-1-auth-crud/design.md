@@ -53,7 +53,29 @@ GET    /api/v1/programs     (público — catálogo global)
 **Public:** `/login`, `/programs` read-only sin auth opcional en v2.1.
 
 ### 7. Migración seed → workspace default
-**Why:** Datos v2 seed se asignan a workspace demo; nuevos usuarios empiezan vacíos o con onboarding copy.
+**Why:** Datos v2 seed se asignan a workspace demo (`DEMO_WORKSPACE_OWNER_ID`); nuevos usuarios Supabase empiezan con workspace vacío auto-creado en primer request.
+
+### 8. Split de variables de entorno local
+**Why:** Next.js y Docker Compose leen archivos distintos; evita duplicar secretos y confusiones.
+
+| Archivo | Consumidor | Variables clave |
+|---------|------------|-----------------|
+| `.env.local` | Next.js (`npm run dev`) | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_API_URL` |
+| `backend/.env` | Docker Compose → API | `AUTH_ENABLED`, `SUPABASE_JWT_SECRET`, `ALLOWED_ORIGINS`, `DEMO_WORKSPACE_OWNER_ID` |
+| `docker-compose.yml` | Override infra | `DATABASE_URL` con host `db`; `AUTH_ENABLED: "true"` explícito |
+
+**Notas:**
+- `NEXT_PUBLIC_SUPABASE_URL` debe ser la **Project URL** (`https://<ref>.supabase.co`), no la URL del dashboard.
+- `SUPABASE_JWT_SECRET` = pestaña **Legacy JWT Secret** en Supabase (HS256). Claves ECC (P-256) quedan fuera de alcance v2.1.
+- Usuarios se crean en Supabase Dashboard → Authentication → Users (sin página de registro en app).
+
+### 9. CSP en Next.js para Supabase Auth
+**Why:** `default-src 'self'` en `next.config.mjs` bloqueaba `connect-src` a Supabase y causaba NetworkError en login.
+**Pattern:** `connect-src 'self' {supabase-origin} {api-origin}` derivado de env vars.
+
+### 10. Sin mock para usuarios autenticados
+**Why:** Fallback a `lib/data/mock.ts` mostraba balances ficticios ($1015) aunque el usuario estuviera logueado.
+**Pattern:** Si hay `accessToken`, usar API o `getEmptyDashboardData()`; mock solo sin sesión/API en modo demo.
 
 ## Data Model Changes
 
@@ -87,12 +109,15 @@ GET    /api/v1/programs     (público — catálogo global)
 ## Migration Plan
 
 1. Alembic: workspaces table + workspace_id columns
-2. RLS policies migration SQL
-3. Backfill seed data to demo workspace
-4. Deploy API with auth; update frontend env (SUPABASE_URL, keys)
-5. Enable RLS; verify isolation with two test users
+2. RLS policies migration SQL (`migrate_v21.py`)
+3. Backfill seed data to demo workspace only
+4. Configure env: `.env.local` (frontend) + `backend/.env` (API) + `docker compose up`
+5. Enable auth (`AUTH_ENABLED=true`); verify login and empty workspace for new user
+6. Enable RLS; verify isolation with `docker compose exec api python -m pytest tests -v`
+7. Deploy: see `docs/deploy.md` (Vercel + Supabase; Railway optional for FastAPI)
 
 ## Open Questions
 
-- ¿Magic link only o email+password en v2.1? → Default: email+password Supabase
+- ¿Magic link only o email+password en v2.1? → **Resuelto:** email+password Supabase; usuarios creados en dashboard Supabase
 - ¿Invitar colaboradores al workspace? → Fase 2.2
+- ¿Validación JWT con claves ECC (P-256)? → Fuera de alcance v2.1; usar Legacy JWT Secret (HS256)

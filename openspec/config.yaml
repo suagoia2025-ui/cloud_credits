@@ -3,10 +3,10 @@ schema: spec-driven
 context: |
   Project: Cloud Credits Hub — multi-cloud credit tracking and deployment decisions.
   Platforms: GCP, AWS, Vercel, Railway, Supabase.
-  Stack: Next.js 14 App Router, TypeScript, Tailwind CSS, Liquid Glass design system.
-  Backend (future): FastAPI + PostgreSQL (Supabase).
+  Stack: Next.js 14 App Router + FastAPI + PostgreSQL (Docker Compose local; Supabase Auth + DB in prod).
+  Auth: Supabase JWT (HS256 Legacy Secret), workspace-scoped RLS, login at /login.
+  Env: `.env.local` (frontend NEXT_PUBLIC_*), `backend/.env` (API secrets via docker compose).
   Conventions: SuaGO engineering standards, OpenSpec SDD, kebab-case files.
-  MVP focus: Dashboard v1 with credit overview, provider directory stub, day/night theme.
 
 rules:
   proposal:

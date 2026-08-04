@@ -1,6 +1,6 @@
-import { Shield, ShieldCheck } from "lucide-react";
+import { Shield } from "lucide-react";
+import { SecurityCheckToggle } from "@/components/dashboard/security-check-toggle";
 import { GlassCard } from "@/components/shared/glass-card";
-import { getProvider } from "@/lib/data/providers";
 import type { SecurityCheck } from "@/types/cloud";
 
 interface SecurityWidgetProps {
@@ -54,27 +54,9 @@ export function SecurityWidget({
 
       {pending.length > 0 && (
         <ul className="mt-4 space-y-2 border-t border-[var(--glass-border)] pt-4">
-          {pending.map((check) => {
-            const provider =
-              check.provider === "global"
-                ? "Global"
-                : getProvider(check.provider)?.shortName;
-
-            return (
-              <li
-                key={check.id}
-                className="flex items-start gap-2 text-xs text-[var(--text-secondary)]"
-              >
-                <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--status-warning)]" />
-                <span>
-                  <span className="font-medium text-[var(--text-primary)]">
-                    [{provider}]
-                  </span>{" "}
-                  {check.title}
-                </span>
-              </li>
-            );
-          })}
+          {pending.map((check) => (
+            <SecurityCheckToggle key={check.id} check={check} />
+          ))}
         </ul>
       )}
     </GlassCard>

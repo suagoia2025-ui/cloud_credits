@@ -40,8 +40,9 @@ GCP · AWS · Vercel · Railway · Supabase
 
 - Motor de decisión de deploy (wizard multi-cloud)
 - Tracker de retos legales y hackathons
-- Auth JWT + RLS multi-tenant (fase 2.1)
 - Integración con APIs de billing en tiempo real (fase 3)
+
+Ver [docs/deploy.md](docs/deploy.md) para desplegar en **Vercel + Supabase + Railway** (`backend/railway.toml`, `run_prod.sh`).
 
 ---
 
@@ -93,12 +94,13 @@ git clone https://github.com/suagoia2025-ui/cloud_credits
 cd aws_credits
 npm install
 cp .env.example .env.local
+cp backend/.env.example backend/.env
 ```
 
 ### Stack completo (frontend + API + DB)
 
 ```bash
-docker compose up --build -d   # PostgreSQL :5433 + API :8000
+docker compose up --build -d   # API target development: migrate + seed
 npm run dev                    # Frontend :3000
 ```
 
@@ -125,6 +127,13 @@ npm run dev      # desarrollo (con file polling para macOS)
 npm run build    # build de producción
 npm run start    # servidor de producción
 npm run lint     # ESLint
+```
+
+### Tests de integración (backend)
+
+```bash
+docker compose up -d db api
+docker compose exec api python -m pytest tests -v
 ```
 
 ### Build de producción
@@ -172,8 +181,8 @@ securityScore(checks)   // score 0–100 + pendientes priorizados
 Este proyecto sigue **Spec-Driven Development** con [OpenSpec](https://github.com/Fission-AI/OpenSpec):
 
 ```bash
-openspec validate backend-v2-api          # cambio activo (fase 2)
-openspec list --specs                     # living specs
+openspec list --specs                     # living specs (incl. auth-jwt, credit-crud, rls-policies)
+openspec validate --specs                 # validar todas las specs
 ```
 
 Documentación en `openspec/changes/` y `openspec/specs/`.

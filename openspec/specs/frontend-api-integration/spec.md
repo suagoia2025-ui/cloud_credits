@@ -1,23 +1,76 @@
 # frontend-api-integration Specification
 
 ## Purpose
-TBD - created by archiving change backend-v2-api. Update Purpose after archive.
+Define how the Next.js frontend loads dashboard and directory data from the FastAPI backend, attaches Supabase session tokens, applies CSP for external connections, and handles API failures without showing misleading mock data to authenticated users.
+
 ## Requirements
+
 ### Requirement: Frontend loads dashboard from API when configured
-When `NEXT_PUBLIC_API_URL` is set, the dashboard page SHALL fetch from `GET /api/v1/dashboard` on the server.
+When `NEXT_PUBLIC_API_URL` is set, the dashboard page SHALL fetch from `GET /api/v1/dashboard` on the server **with the user's Supabase access token** in the `Authorization` header.
 
-#### Scenario: API available
-- **WHEN** `NEXT_PUBLIC_API_URL=http://localhost:8000` and API responds 200
-- **THEN** dashboard renders data from API response
+#### Scenario: API available with auth
+- **WHEN** user is logged in and API responds 200
+- **THEN** dashboard renders workspace-scoped data from API
 
-#### Scenario: API unavailable fallback
-- **WHEN** API URL is set but request fails or times out
-- **THEN** dashboard renders v1 mock data without error page
+#### Scenario: New user sees empty workspace
+- **WHEN** authenticated user has no credit accounts in their workspace
+- **THEN** dashboard renders zero KPIs and an empty provider grid (not v1 mock data)
+
+#### Scenario: Authenticated API failure shows empty state
+- **WHEN** user is logged in but API request fails or times out
+- **THEN** dashboard renders an empty workspace state and SHALL NOT render v1 mock data
+
+#### Scenario: Unauthenticated dashboard access blocked
+- **WHEN** unauthenticated user navigates to `/`
+- **THEN** frontend redirects to `/login` without calling dashboard API
+
+#### Scenario: Mock fallback only without session (legacy demo)
+- **WHEN** `NEXT_PUBLIC_API_URL` is unset and Supabase is not configured
+- **THEN** dashboard MAY render v1 mock data for offline/demo use
 
 ### Requirement: Directory loads programs from API when configured
-When `NEXT_PUBLIC_API_URL` is set, `/directory` SHALL fetch programs from `GET /api/v1/programs`.
+When `NEXT_PUBLIC_API_URL` is set, `/directory` SHALL fetch programs from public `GET /api/v1/programs` (no auth token required).
 
 #### Scenario: Directory API fetch
 - **WHEN** API is available
 - **THEN** directory page lists programs from API
 
+### Requirement: API client attaches Bearer token
+The frontend API client SHALL include `Authorization: Bearer <access_token>` on all authenticated requests.
+
+#### Scenario: Token forwarded on server fetch
+- **WHEN** server component fetches dashboard data for logged-in user
+- **THEN** request includes Authorization header with Supabase access token
+
+### Requirement: Credit entry forms submit to write API
+The dashboard SHALL provide UI to create credit accounts and projects, submitting to write endpoints with auth token.
+
+#### Scenario: Create account from UI
+- **WHEN** user submits new credit account form with valid data
+- **THEN** account appears in provider grid after successful API response
+
+#### Scenario: Create project from UI
+- **WHEN** user submits new project form with valid data
+- **THEN** project appears in projects list after successful API response
+
+### Requirement: Frontend CSP allows Supabase and API connections
+The Next.js security headers SHALL include a `connect-src` directive that allows fetch/WebSocket connections to the configured Supabase project URL and API URL from environment variables.
+
+#### Scenario: Login reaches Supabase Auth
+- **WHEN** user submits credentials on `/login`
+- **THEN** browser is allowed to connect to `{NEXT_PUBLIC_SUPABASE_URL}/auth/v1/*` without CSP violation
+
+#### Scenario: Dashboard reaches local API
+- **WHEN** server or client fetches `{NEXT_PUBLIC_API_URL}/api/v1/*`
+- **THEN** browser is allowed to connect without CSP violation
+
+### Requirement: Local environment file split
+Local development SHALL use separate env files for frontend and backend.
+
+#### Scenario: Frontend env
+- **WHEN** developer runs `npm run dev`
+- **THEN** Next.js reads `.env.local` containing only `NEXT_PUBLIC_*` variables (Supabase URL, anon key, API URL)
+
+#### Scenario: Backend env via Docker Compose
+- **WHEN** developer runs `docker compose up`
+- **THEN** API service loads `backend/.env` via `env_file` and overrides `DATABASE_URL` for the Docker network host `db`

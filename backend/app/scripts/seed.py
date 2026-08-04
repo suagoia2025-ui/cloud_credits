@@ -1,16 +1,21 @@
-"""Seed v1 mock data into PostgreSQL."""
+"""Seed v1 mock data into PostgreSQL with demo workspace."""
+
+from datetime import date
 
 from sqlalchemy.orm import Session
 
+from app.core.config import settings
 from app.domain.models import (
     CreditAccount,
     CreditProgram,
     Project,
     Provider,
     SecurityCheck,
+    Workspace,
 )
-from app.infrastructure.database import SessionLocal, engine
 from app.domain.models.base import Base
+from app.infrastructure.database import SessionLocal, engine
+from app.scripts.migrate_v21 import migrate
 
 PROVIDERS = [
     {"id": "gcp", "name": "Google Cloud", "short_name": "GCP", "color": "#4285F4", "icon": "cloud"},
@@ -58,14 +63,34 @@ SECURITY_CHECKS = [
 ]
 
 
+def get_or_create_demo_workspace(db: Session) -> Workspace:
+    workspace = (
+        db.query(Workspace).filter_by(owner_user_id=settings.DEMO_WORKSPACE_OWNER_ID).first()
+    )
+    if workspace is None:
+        workspace = Workspace(
+            owner_user_id=settings.DEMO_WORKSPACE_OWNER_ID,
+            name="Demo Workspace",
+        )
+        db.add(workspace)
+        db.flush()
+    return workspace
+
+
 def seed(db: Session) -> None:
+    workspace = get_or_create_demo_workspace(db)
+
     for row in PROVIDERS:
         db.merge(Provider(**row))
     db.flush()
 
     for ext_id, provider_id, label, balance, consumed, expires in CREDIT_ACCOUNTS:
-        account = db.query(CreditAccount).filter_by(external_id=ext_id).first()
-        expires_at = __import__("datetime").date.fromisoformat(expires) if expires else None
+        expires_at = date.fromisoformat(expires) if expires else None
+        account = (
+            db.query(CreditAccount)
+            .filter_by(workspace_id=workspace.id, external_id=ext_id)
+            .first()
+        )
         if account:
             account.label = label
             account.balance = balance
@@ -75,6 +100,7 @@ def seed(db: Session) -> None:
             db.add(
                 CreditAccount(
                     external_id=ext_id,
+                    workspace_id=workspace.id,
                     provider_id=provider_id,
                     label=label,
                     balance=balance,
@@ -86,10 +112,15 @@ def seed(db: Session) -> None:
     provider_map = {p.id: p for p in db.query(Provider).all()}
 
     for ext_id, name, ptype, monthly, provider_ids in PROJECTS:
-        project = db.query(Project).filter_by(external_id=ext_id).first()
+        project = (
+            db.query(Project)
+            .filter_by(workspace_id=workspace.id, external_id=ext_id)
+            .first()
+        )
         if not project:
             project = Project(
                 external_id=ext_id,
+                workspace_id=workspace.id,
                 name=name,
                 type=ptype,
                 monthly_estimate_usd=monthly,
@@ -115,22 +146,35 @@ def seed(db: Session) -> None:
         )
 
     for row in SECURITY_CHECKS:
-        db.merge(
-            SecurityCheck(
-                id=row[0],
-                provider_id=row[1],
-                category=row[2],
-                title=row[3],
-                passed=row[4],
-                priority=row[5],
-            )
+        existing = (
+            db.query(SecurityCheck)
+            .filter_by(workspace_id=workspace.id, id=row[0])
+            .first()
         )
+        if existing:
+            existing.provider_id = row[1]
+            existing.category = row[2]
+            existing.title = row[3]
+            existing.passed = row[4]
+            existing.priority = row[5]
+        else:
+            db.add(
+                SecurityCheck(
+                    id=row[0],
+                    workspace_id=workspace.id,
+                    provider_id=row[1],
+                    category=row[2],
+                    title=row[3],
+                    passed=row[4],
+                    priority=row[5],
+                )
+            )
 
     db.commit()
 
 
 def main() -> None:
-    Base.metadata.create_all(bind=engine)
+    migrate()
     db = SessionLocal()
     try:
         seed(db)

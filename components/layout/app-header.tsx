@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
+import { LogoutButton } from "@/components/auth/logout-button";
 import { cn } from "@/lib/utils/cn";
 
 const navItems = [
@@ -44,7 +45,10 @@ export function AppHeader() {
           ))}
         </nav>
 
-        <ThemeToggle />
+        <div className="flex items-center gap-2">
+          <LogoutButton />
+          <ThemeToggle />
+        </div>
       </div>
     </header>
   );

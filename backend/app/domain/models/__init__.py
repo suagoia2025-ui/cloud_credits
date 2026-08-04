@@ -3,6 +3,7 @@ from app.domain.models.credit_program import CreditProgram
 from app.domain.models.project import Project
 from app.domain.models.provider import Provider
 from app.domain.models.security_check import SecurityCheck
+from app.domain.models.workspace import Workspace
 
 __all__ = [
     "CreditAccount",
@@ -10,4 +11,5 @@ __all__ = [
     "Project",
     "Provider",
     "SecurityCheck",
+    "Workspace",
 ]

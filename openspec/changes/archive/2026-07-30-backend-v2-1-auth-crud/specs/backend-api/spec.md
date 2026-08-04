@@ -1,14 +1,18 @@
 ## MODIFIED Requirements
 
 ### Requirement: Dashboard read endpoint
-The API SHALL expose `GET /api/v1/dashboard` returning summary, credit accounts, projects, alerts, and security posture computed from database records **for the authenticated user's workspace only**. Unauthenticated requests SHALL receive 401.
+The API SHALL expose `GET /api/v1/dashboard` returning summary, credit accounts, projects, alerts, and security posture computed from database records **for the authenticated user's workspace only**. Unauthenticated requests SHALL receive 401 when auth is enabled.
 
 #### Scenario: Dashboard data from database
 - **WHEN** authenticated user with seeded workspace requests dashboard
 - **THEN** response includes credit accounts and KPIs scoped to that workspace only
 
+#### Scenario: New user empty dashboard
+- **WHEN** authenticated user with a newly created workspace requests dashboard
+- **THEN** response includes zero credit accounts and zeroed KPIs
+
 #### Scenario: Unauthenticated dashboard rejected
-- **WHEN** client requests dashboard without JWT
+- **WHEN** auth is enabled and client requests dashboard without JWT
 - **THEN** API responds with status 401
 
 ### Requirement: Programs read endpoint
