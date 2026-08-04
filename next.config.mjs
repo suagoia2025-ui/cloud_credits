@@ -1,4 +1,21 @@
 /** @type {import('next').NextConfig} */
+
+function buildConnectSrc() {
+  const sources = new Set(["'self'"]);
+
+  for (const envVar of ["NEXT_PUBLIC_SUPABASE_URL", "NEXT_PUBLIC_API_URL"]) {
+    const value = process.env[envVar];
+    if (!value) continue;
+    try {
+      sources.add(new URL(value).origin);
+    } catch {
+      // ignore invalid URLs in env
+    }
+  }
+
+  return Array.from(sources).join(" ");
+}
+
 const securityHeaders = [
   { key: "X-DNS-Prefetch-Control", value: "on" },
   { key: "X-Frame-Options", value: "SAMEORIGIN" },
@@ -14,8 +31,14 @@ const securityHeaders = [
   },
   {
     key: "Content-Security-Policy",
-    value:
-      "default-src 'self'; script-src 'self' 'unsafe-eval' 'unsafe-inline'; style-src 'self' 'unsafe-inline';",
+    value: [
+      "default-src 'self'",
+      "script-src 'self' 'unsafe-eval' 'unsafe-inline'",
+      "style-src 'self' 'unsafe-inline'",
+      `connect-src ${buildConnectSrc()}`,
+      "font-src 'self'",
+      "img-src 'self' data:",
+    ].join("; "),
   },
 ];
 

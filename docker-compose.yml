@@ -18,12 +18,15 @@ services:
   api:
     build:
       context: ./backend
+      target: development
     ports:
       - "8000:8000"
+    env_file:
+      - ./backend/.env
     environment:
+      # Dentro de Docker el host de Postgres es el servicio `db`
       DATABASE_URL: postgresql://cloud:cloud@db:5432/cloud_credits
-      ALLOWED_ORIGINS: http://localhost:3000
-      APP_ENV: development
+      AUTH_ENABLED: "true"
     depends_on:
       db:
         condition: service_healthy

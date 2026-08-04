@@ -236,6 +236,28 @@ export const securityChecks: SecurityCheck[] = [
   },
 ];
 
+export function getEmptyDashboardData() {
+  return {
+    summary: {
+      totalCreditsUsd: 0,
+      totalConsumedUsd: 0,
+      monthlyBurnUsd: 0,
+      runwayDays: 0,
+      activeProjects: 0,
+    },
+    creditAccounts: [],
+    projects: [],
+    alerts: [],
+    security: {
+      score: 0,
+      passed: 0,
+      total: 0,
+      pending: [],
+    },
+    securityChecks: [],
+  };
+}
+
 export function getDashboardData() {
   const summary = computeSummary(creditAccounts, projects);
   const alerts = buildAlerts(creditAccounts, projects);

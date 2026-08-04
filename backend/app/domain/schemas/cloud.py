@@ -1,3 +1,4 @@
+from datetime import date
 from typing import Literal
 
 from pydantic import BaseModel, Field
@@ -86,3 +87,40 @@ class DashboardResponse(BaseModel):
 
 class HealthResponse(BaseModel):
     status: Literal["ok"] = "ok"
+
+
+class CreditAccountCreate(BaseModel):
+    externalId: str | None = None
+    provider: CloudProvider
+    label: str
+    balance: float = Field(ge=0)
+    consumed: float = Field(ge=0, default=0)
+    expiresAt: date | None = None
+    alertThresholds: AlertThresholds = AlertThresholds(warning=70, critical=90)
+
+
+class CreditAccountUpdate(BaseModel):
+    label: str | None = None
+    balance: float | None = Field(default=None, ge=0)
+    consumed: float | None = Field(default=None, ge=0)
+    expiresAt: date | None = None
+    alertThresholds: AlertThresholds | None = None
+
+
+class ProjectCreate(BaseModel):
+    externalId: str | None = None
+    name: str
+    type: ProjectType
+    providers: list[CloudProvider]
+    monthlyEstimateUsd: float = Field(ge=0)
+
+
+class ProjectUpdate(BaseModel):
+    name: str | None = None
+    type: ProjectType | None = None
+    providers: list[CloudProvider] | None = None
+    monthlyEstimateUsd: float | None = Field(default=None, ge=0)
+
+
+class SecurityCheckPatch(BaseModel):
+    passed: bool
