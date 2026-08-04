@@ -18,6 +18,7 @@ export function ProjectForm() {
   const [type, setType] = useState<ProjectType>("production");
   const [monthly, setMonthly] = useState("0");
   const [selectedProviders, setSelectedProviders] = useState<CloudProvider[]>(["aws"]);
+  const [error, setError] = useState<string | null>(null);
 
   function toggleProvider(provider: CloudProvider) {
     setSelectedProviders((current) =>
@@ -32,6 +33,7 @@ export function ProjectForm() {
     if (selectedProviders.length === 0) return;
 
     setLoading(true);
+    setError(null);
     const supabase = createClient();
     const token = supabase
       ? (await supabase.auth.getSession()).data.session?.access_token
@@ -55,7 +57,11 @@ export function ProjectForm() {
       setType("production");
       setSelectedProviders(["aws"]);
       router.refresh();
+      return;
     }
+    setError(
+      "No se pudo guardar. Revisa que NEXT_PUBLIC_API_URL esté configurada en Vercel y ALLOWED_ORIGINS en Railway."
+    );
   }
 
   if (!open) {
@@ -113,6 +119,11 @@ export function ProjectForm() {
             </label>
           ))}
         </div>
+        {error ? (
+          <p className="text-sm text-red-500" role="alert">
+            {error}
+          </p>
+        ) : null}
         <div className="flex gap-2">
           <button
             type="submit"
