@@ -2,10 +2,10 @@
 
 from sqlalchemy import text
 
-from app.core.config import settings
 from app.domain.models.base import Base
 from app.domain.models import Workspace  # noqa: F401 — register models
-from app.infrastructure.database import engine
+from app.infrastructure.database import SessionLocal, engine
+from app.scripts.seed_reference import seed_reference
 
 RLS_TABLES = ("credit_accounts", "projects", "security_checks")
 
@@ -73,6 +73,12 @@ def migrate() -> None:
             conn.execute(text(FIX_SECURITY_CHECKS_PK))
         for table in RLS_TABLES:
             conn.execute(text(RLS_SQL.format(table=table)))
+
+    db = SessionLocal()
+    try:
+        seed_reference(db)
+    finally:
+        db.close()
 
     print("Migration v2.1 completed.")
 

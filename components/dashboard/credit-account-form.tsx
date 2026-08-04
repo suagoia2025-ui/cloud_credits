@@ -17,10 +17,12 @@ export function CreditAccountForm() {
   const [label, setLabel] = useState("");
   const [balance, setBalance] = useState("0");
   const [consumed, setConsumed] = useState("0");
+  const [error, setError] = useState<string | null>(null);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
+    setError(null);
 
     const supabase = createClient();
     const token = supabase
@@ -46,7 +48,11 @@ export function CreditAccountForm() {
       setBalance("0");
       setConsumed("0");
       router.refresh();
+      return;
     }
+    setError(
+      "No se pudo guardar. Revisa que NEXT_PUBLIC_API_URL esté configurada en Vercel y ALLOWED_ORIGINS en Railway."
+    );
   }
 
   if (!open) {
@@ -105,6 +111,11 @@ export function CreditAccountForm() {
             className="rounded-lg border border-[var(--glass-border)] bg-[var(--surface-2)] px-3 py-2 text-sm"
           />
         </div>
+        {error ? (
+          <p className="text-sm text-red-500" role="alert">
+            {error}
+          </p>
+        ) : null}
         <div className="flex gap-2">
           <button
             type="submit"
