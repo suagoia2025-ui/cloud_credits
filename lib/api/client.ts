@@ -1,7 +1,14 @@
 import type { CreditAccount, CreditProgram, DashboardData, Project } from "@/types/cloud";
 import { creditPrograms, getDashboardData, getEmptyDashboardData } from "@/lib/data/mock";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "");
+function normalizeApiUrl(raw: string | undefined): string | undefined {
+  if (!raw) return undefined;
+  const trimmed = raw.replace(/\/$/, "");
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  return `https://${trimmed}`;
+}
+
+const API_URL = normalizeApiUrl(process.env.NEXT_PUBLIC_API_URL);
 const TIMEOUT_MS = 5000;
 
 type FetchOptions = {
