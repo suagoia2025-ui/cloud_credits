@@ -34,7 +34,7 @@ Archivos de infra en el repo:
 
 1. **Auth** → Email provider habilitado
 2. **Authentication → Users** → crear usuarios (Auto Confirm en local)
-3. **JWT Keys → Legacy JWT Secret** → copiar a Railway `SUPABASE_JWT_SECRET`
+3. **JWT Keys** — si usas **JWT Signing Keys** (migrado), configura `SUPABASE_URL` en Railway. Legacy secret solo aplica a tokens HS256 antiguos.
 4. **Database → Connection string** → URI con SSL para Railway
 
 ### Migración one-shot (antes del primer deploy)
@@ -70,7 +70,8 @@ docker compose run --rm \
 | `DATABASE_URL` | Supabase Postgres URI con `?sslmode=require` | ✅ |
 | `ALLOWED_ORIGINS` | URL Vercel (ej. `https://tu-app.vercel.app`) | ✅ |
 | `AUTH_ENABLED` | `true` | ✅ |
-| `SUPABASE_JWT_SECRET` | Legacy JWT Secret | ✅ |
+| `SUPABASE_URL` | `https://<ref>.supabase.co` (JWKS / ES256) | ✅ si migraste JWT Signing Keys |
+| `SUPABASE_JWT_SECRET` | Legacy JWT Secret (HS256) | opcional |
 | `APP_ENV` | `production` | ✅ |
 | `PORT` | Lo asigna Railway automáticamente | auto |
 
