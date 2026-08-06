@@ -4,7 +4,8 @@ context: |
   Project: Cloud Credits Hub — multi-cloud credit tracking and deployment decisions.
   Platforms: GCP, AWS, Vercel, Railway, Supabase.
   Stack: Next.js 14 App Router + FastAPI + PostgreSQL (Docker Compose local; Supabase Auth + DB in prod).
-  Auth: Supabase JWT (HS256 Legacy Secret), workspace-scoped RLS, login at /login.
+  Auth: Supabase JWT (JWKS ES256 + HS256 legacy fallback), workspace-scoped RLS, login at /login.
+  Prod: Vercel (frontend) + Railway (API, root backend/) + Supabase (Auth + DB).
   Env: `.env.local` (frontend NEXT_PUBLIC_*), `backend/.env` (API secrets via docker compose).
   Conventions: SuaGO engineering standards, OpenSpec SDD, kebab-case files.
 

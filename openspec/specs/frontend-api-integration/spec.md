@@ -54,15 +54,23 @@ The dashboard SHALL provide UI to create credit accounts and projects, submittin
 - **THEN** project appears in projects list after successful API response
 
 ### Requirement: Frontend CSP allows Supabase and API connections
-The Next.js security headers SHALL include a `connect-src` directive that allows fetch/WebSocket connections to the configured Supabase project URL and API URL from environment variables.
+The Next.js security headers SHALL include a `connect-src` directive that allows fetch/WebSocket connections to the configured Supabase project URL and API URL from environment variables, including **production** Vercel/Railway/Supabase origins.
 
 #### Scenario: Login reaches Supabase Auth
 - **WHEN** user submits credentials on `/login`
 - **THEN** browser is allowed to connect to `{NEXT_PUBLIC_SUPABASE_URL}/auth/v1/*` without CSP violation
 
-#### Scenario: Dashboard reaches local API
+#### Scenario: Production login reaches Supabase Auth
+- **WHEN** user submits credentials on production Vercel URL
+- **THEN** browser connects to Supabase Auth without CSP violation
+
+#### Scenario: Dashboard reaches API
 - **WHEN** server or client fetches `{NEXT_PUBLIC_API_URL}/api/v1/*`
 - **THEN** browser is allowed to connect without CSP violation
+
+#### Scenario: Production dashboard reaches Railway API
+- **WHEN** client POSTs to production `NEXT_PUBLIC_API_URL` from Vercel origin
+- **THEN** request succeeds without CSP violation when env vars were set at build time
 
 ### Requirement: Local environment file split
 Local development SHALL use separate env files for frontend and backend.

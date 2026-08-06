@@ -1,17 +1,23 @@
 # auth-jwt Specification
 
 ## Purpose
-Define Supabase Auth integration: JWT validation in FastAPI (HS256 Legacy Secret), Next.js login/logout, route protection, and workspace bootstrap on first login.
+Define Supabase Auth integration: JWT validation in FastAPI (JWKS ES256 for Signing Keys, HS256 legacy fallback), Next.js login/logout, route protection, and workspace bootstrap on first login.
 
 ## Requirements
 
 ### Requirement: API validates Supabase JWT on protected routes
 The API SHALL validate `Authorization: Bearer <jwt>` on all routes except `/health` and read-only `/api/v1/programs`.
 
-Validation SHALL use the **Legacy JWT Secret** from Supabase (HS256, audience `authenticated`) when `AUTH_ENABLED=true`.
+When `AUTH_ENABLED=true`, validation SHALL verify audience `authenticated` using:
+- **JWKS** from `{SUPABASE_URL}/auth/v1/.well-known/jwks.json` for ES256 tokens (Supabase JWT Signing Keys), when `SUPABASE_URL` is configured
+- **Legacy JWT Secret** (HS256) when `SUPABASE_JWT_SECRET` is configured (local dev / integration tests)
 
-#### Scenario: Valid token accepted
-- **WHEN** client sends a valid non-expired Supabase JWT signed with HS256
+#### Scenario: Valid ES256 token accepted (production)
+- **WHEN** client sends a valid non-expired Supabase JWT signed with ES256 and verifiable via JWKS
+- **THEN** API processes the request and attaches `user_id` from JWT `sub` claim
+
+#### Scenario: Valid HS256 token accepted (legacy/tests)
+- **WHEN** client sends a valid non-expired Supabase JWT signed with HS256 and legacy secret is configured
 - **THEN** API processes the request and attaches `user_id` from JWT `sub` claim
 
 #### Scenario: Missing token rejected
@@ -22,9 +28,13 @@ Validation SHALL use the **Legacy JWT Secret** from Supabase (HS256, audience `a
 - **WHEN** client sends an expired JWT
 - **THEN** API responds with status 401
 
-#### Scenario: Legacy JWT secret configuration
-- **WHEN** operator configures `SUPABASE_JWT_SECRET` in `backend/.env`
-- **THEN** value SHALL be copied from Supabase Dashboard → Project Settings → JWT Keys → **Legacy JWT Secret** tab (not ECC signing key IDs)
+#### Scenario: Production JWKS configuration
+- **WHEN** operator deploys to Railway with Supabase JWT Signing Keys enabled
+- **THEN** `SUPABASE_URL` SHALL be set to `https://<ref>.supabase.co` (API verifies via JWKS; legacy secret optional)
+
+#### Scenario: Legacy JWT secret configuration (optional)
+- **WHEN** operator configures `SUPABASE_JWT_SECRET` for HS256-only environments
+- **THEN** value SHALL be copied from Supabase Dashboard → JWT Keys → **Legacy JWT Secret**
 
 ### Requirement: Supabase users created in dashboard
 The system does not include a sign-up page in v2.1. Operators SHALL create users manually in Supabase Dashboard → Authentication → Users with **Auto Confirm User** enabled for local dev.
