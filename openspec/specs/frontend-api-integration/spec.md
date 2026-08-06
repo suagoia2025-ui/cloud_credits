@@ -2,9 +2,7 @@
 
 ## Purpose
 Define how the Next.js frontend loads dashboard and directory data from the FastAPI backend, attaches Supabase session tokens, applies CSP for external connections, and handles API failures without showing misleading mock data to authenticated users.
-
 ## Requirements
-
 ### Requirement: Frontend loads dashboard from API when configured
 When `NEXT_PUBLIC_API_URL` is set, the dashboard page SHALL fetch from `GET /api/v1/dashboard` on the server **with the user's Supabase access token** in the `Authorization` header.
 
@@ -43,15 +41,19 @@ The frontend API client SHALL include `Authorization: Bearer <access_token>` on 
 - **THEN** request includes Authorization header with Supabase access token
 
 ### Requirement: Credit entry forms submit to write API
-The dashboard SHALL provide UI to create credit accounts and projects, submitting to write endpoints with auth token.
+The dashboard SHALL provide UI to create, **update**, and **delete** credit accounts and projects, submitting to write endpoints with auth token.
 
 #### Scenario: Create account from UI
 - **WHEN** user submits new credit account form with valid data
 - **THEN** account appears in provider grid after successful API response
 
-#### Scenario: Create project from UI
-- **WHEN** user submits new project form with valid data
-- **THEN** project appears in projects list after successful API response
+#### Scenario: Update account from UI
+- **WHEN** user saves edits on an existing provider card
+- **THEN** account values update after successful PATCH and dashboard refresh
+
+#### Scenario: Delete project from UI
+- **WHEN** user confirms delete on a project row
+- **THEN** project is removed from the list after successful DELETE and dashboard refresh
 
 ### Requirement: Frontend CSP allows Supabase and API connections
 The Next.js security headers SHALL include a `connect-src` directive that allows fetch/WebSocket connections to the configured Supabase project URL and API URL from environment variables, including **production** Vercel/Railway/Supabase origins.
@@ -82,3 +84,19 @@ Local development SHALL use separate env files for frontend and backend.
 #### Scenario: Backend env via Docker Compose
 - **WHEN** developer runs `docker compose up`
 - **THEN** API service loads `backend/.env` via `env_file` and overrides `DATABASE_URL` for the Docker network host `db`
+
+### Requirement: API client update and delete mutations
+The frontend API client SHALL expose authenticated `PATCH` and `DELETE` helpers for credit accounts and projects, returning `{ data, error }` consistent with create helpers.
+
+#### Scenario: Update credit account from client
+- **WHEN** client calls `updateCreditAccount(id, { balance: 500 }, token)`
+- **THEN** request is `PATCH /api/v1/credit-accounts/{id}` with Authorization header and JSON body
+
+#### Scenario: Delete project from client
+- **WHEN** client calls `deleteProject(id, token)`
+- **THEN** request is `DELETE /api/v1/projects/{id}` with Authorization header and returns without error on 204
+
+#### Scenario: Mutation error surfaced
+- **WHEN** API returns 401 or 422 on PATCH
+- **THEN** client returns `{ data: null, error: { status, message } }` for UI display
+
