@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createCreditAccount } from "@/lib/api/client";
-import { createClient } from "@/lib/supabase/client";
+import { createClient, getBrowserAccessToken } from "@/lib/supabase/client";
 import { GlassCard } from "@/components/shared/glass-card";
 import type { CloudProvider } from "@/types/cloud";
 
@@ -25,11 +25,20 @@ export function CreditAccountForm() {
     setError(null);
 
     const supabase = createClient();
-    const token = supabase
-      ? (await supabase.auth.getSession()).data.session?.access_token
-      : undefined;
+    if (!supabase) {
+      setLoading(false);
+      setError("Supabase no configurado. Revisa NEXT_PUBLIC_SUPABASE_* en Vercel y redeploy.");
+      return;
+    }
 
-    const result = await createCreditAccount(
+    const token = await getBrowserAccessToken();
+    if (!token) {
+      setLoading(false);
+      setError("Sesión expirada. Cierra sesión e inicia de nuevo.");
+      return;
+    }
+
+    const { data: result, error: apiError } = await createCreditAccount(
       {
         provider,
         label,
@@ -50,9 +59,11 @@ export function CreditAccountForm() {
       router.refresh();
       return;
     }
-    setError(
-      "No se pudo guardar. Revisa que NEXT_PUBLIC_API_URL esté configurada en Vercel y ALLOWED_ORIGINS en Railway."
-    );
+    if (apiError?.status === 401) {
+      setError("Token inválido (401). Verifica SUPABASE_JWT_SECRET en Railway (Legacy JWT Secret).");
+      return;
+    }
+    setError(apiError?.message ?? "No se pudo guardar la cuenta de crédito.");
   }
 
   if (!open) {

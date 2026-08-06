@@ -17,3 +17,19 @@ export function isAuthConfigured(): boolean {
       process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
   );
 }
+
+/** Access token for client-side API calls (refreshes session if needed). */
+export async function getBrowserAccessToken(): Promise<string | undefined> {
+  const supabase = createClient();
+  if (!supabase) return undefined;
+
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
+  if (session?.access_token) return session.access_token;
+
+  const {
+    data: { session: refreshed },
+  } = await supabase.auth.refreshSession();
+  return refreshed?.access_token;
+}

@@ -17,8 +17,21 @@ type FetchOptions = {
   body?: unknown;
 };
 
-async function fetchJson<T>(path: string, options: FetchOptions = {}): Promise<T | null> {
-  if (!API_URL) return null;
+export type ApiError = {
+  status?: number;
+  message: string;
+};
+
+async function fetchJson<T>(
+  path: string,
+  options: FetchOptions = {}
+): Promise<{ data: T | null; error?: ApiError }> {
+  if (!API_URL) {
+    return {
+      data: null,
+      error: { message: "NEXT_PUBLIC_API_URL no está configurada en el build." },
+    };
+  }
 
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), TIMEOUT_MS);
@@ -36,13 +49,24 @@ async function fetchJson<T>(path: string, options: FetchOptions = {}): Promise<T
       headers,
       body: options.body ? JSON.stringify(options.body) : undefined,
       signal: controller.signal,
-      next: { revalidate: options.method && options.method !== "GET" ? 0 : 60 },
+      cache: options.method && options.method !== "GET" ? "no-store" : "default",
     });
-    if (!response.ok) return null;
-    if (response.status === 204) return null;
-    return (await response.json()) as T;
+
+    if (!response.ok) {
+      let message = response.statusText;
+      try {
+        const body = (await response.json()) as { detail?: string | { msg?: string }[] };
+        if (typeof body.detail === "string") message = body.detail;
+      } catch {
+        // ignore non-json errors
+      }
+      return { data: null, error: { status: response.status, message } };
+    }
+
+    if (response.status === 204) return { data: null };
+    return { data: (await response.json()) as T };
   } catch {
-    return null;
+    return { data: null, error: { message: "No se pudo conectar con la API (red o CORS)." } };
   } finally {
     clearTimeout(timeout);
   }
@@ -51,15 +75,14 @@ async function fetchJson<T>(path: string, options: FetchOptions = {}): Promise<T
 export async function getDashboardDataWithFallback(
   accessToken?: string
 ): Promise<DashboardData> {
-  const fromApi = await fetchJson<DashboardData>("/api/v1/dashboard", { accessToken });
+  const { data: fromApi } = await fetchJson<DashboardData>("/api/v1/dashboard", { accessToken });
   if (fromApi) return fromApi;
-  // Logged-in users must never see v1 mock data (misleading fake balances).
   if (accessToken) return getEmptyDashboardData();
   return getDashboardData();
 }
 
 export async function getCreditProgramsWithFallback(): Promise<CreditProgram[]> {
-  const fromApi = await fetchJson<CreditProgram[]>("/api/v1/programs");
+  const { data: fromApi } = await fetchJson<CreditProgram[]>("/api/v1/programs");
   if (fromApi) return fromApi;
   return creditPrograms;
 }
@@ -67,7 +90,7 @@ export async function getCreditProgramsWithFallback(): Promise<CreditProgram[]> 
 export async function createCreditAccount(
   payload: Omit<CreditAccount, "id" | "currency"> & { externalId?: string },
   accessToken?: string
-): Promise<CreditAccount | null> {
+): Promise<{ data: CreditAccount | null; error?: ApiError }> {
   return fetchJson<CreditAccount>("/api/v1/credit-accounts", {
     accessToken,
     method: "POST",
@@ -92,7 +115,7 @@ export async function createProject(
     externalId?: string;
   },
   accessToken?: string
-): Promise<Project | null> {
+): Promise<{ data: Project | null; error?: ApiError }> {
   return fetchJson<Project>("/api/v1/projects", {
     accessToken,
     method: "POST",
@@ -105,7 +128,7 @@ export async function patchSecurityCheck(
   passed: boolean,
   accessToken?: string
 ): Promise<boolean> {
-  const result = await fetchJson<{ passed: boolean }>(
+  const { data: result } = await fetchJson<{ passed: boolean }>(
     `/api/v1/security-checks/${checkId}`,
     { accessToken, method: "PATCH", body: { passed } }
   );
