@@ -1,0 +1,31 @@
+## MODIFIED Requirements
+
+### Requirement: Dashboard displays consolidated cloud overview
+The system SHALL render a dashboard page at `/` showing KPI summary cards, provider credit grid, alerts panel, security posture widget, and quick-action navigation stubs. Provider cards and project rows SHALL support edit and delete actions for the authenticated user's workspace data.
+
+#### Scenario: Authenticated user opens dashboard
+- **WHEN** logged-in user navigates to `/`
+- **THEN** system displays total available credits, estimated monthly burn, runway projection, and active project count from their workspace
+
+#### Scenario: New user sees empty dashboard
+- **WHEN** logged-in user has no credit accounts yet
+- **THEN** system displays zero KPIs and an empty provider grid with option to add first account
+
+#### Scenario: Unauthenticated access redirected
+- **WHEN** user without session navigates to `/`
+- **THEN** system redirects to `/login`
+
+#### Scenario: KPIs update after account edit
+- **WHEN** user increases a credit account balance via edit UI
+- **THEN** total available credits KPI increases after page refresh
+
+#### Scenario: KPIs update after project delete
+- **WHEN** user deletes a project via delete UI
+- **THEN** active project count KPI decreases after page refresh
+
+### Requirement: Dashboard supports five cloud providers
+The dashboard SHALL support credit cards for GCP, AWS, Vercel, Railway, and Supabase when the user has accounts for those providers. Each card SHALL expose edit and delete controls.
+
+#### Scenario: Provider grid renders user accounts
+- **WHEN** user has credit accounts for multiple providers
+- **THEN** each account appears as a card with name, balance, usage percentage, status badge, and edit/delete actions
