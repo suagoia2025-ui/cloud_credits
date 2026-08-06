@@ -26,7 +26,7 @@
 - [x] 4.2 `npm run lint` && `npm run build` pass
 - [x] 4.3 Local: complete wizard as logged-in user → results show all selected layers
 - [x] 4.4 Local: lab + security-sensitive → isolation warnings present
-- [ ] 4.5 Prod smoke: `/deploy` wizard on Vercel after redeploy
+- [x] 4.5 Prod smoke: `/deploy` wizard on Vercel after redeploy
 
 ## Acceptance criteria
 
