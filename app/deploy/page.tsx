@@ -1,15 +1,22 @@
+import { DeployWizard } from "@/components/deploy/deploy-wizard";
 import { SectionLayout } from "@/components/layout/section-layout";
-import { ComingSoon } from "@/components/shared/coming-soon";
+import { getDashboardDataWithFallback } from "@/lib/api/client";
+import { getAccessToken } from "@/lib/supabase/server";
 
-export default function DeployPage() {
+export default async function DeployPage() {
+  const accessToken = await getAccessToken();
+  const { summary, creditAccounts } = await getDashboardDataWithFallback(accessToken);
+
   return (
     <SectionLayout
       title="Asesor de deploy"
-      description="Recomendaciones de dónde desplegar cada pieza según créditos, escala y seguridad"
+      description="Recomendaciones multi-cloud según tu perfil de workload, requisitos y créditos disponibles — GCP · AWS · Vercel · Railway · Supabase"
     >
-      <ComingSoon
-        title="Motor de decisión de deploy"
-        description="Wizard que analizará tipo de app, tráfico, DB, auth y créditos disponibles para recomendar la mejor combinación multi-cloud."
+      <DeployWizard
+        workspaceContext={{
+          creditAccounts,
+          summary,
+        }}
       />
     </SectionLayout>
   );
