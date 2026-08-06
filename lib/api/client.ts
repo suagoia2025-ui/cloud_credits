@@ -22,6 +22,9 @@ export type ApiError = {
   message: string;
 };
 
+export const AUTH_TOKEN_ERROR_MESSAGE =
+  "Token inválido (401). Configura SUPABASE_URL en backend/.env (local) o Railway (prod) para JWT Signing Keys.";
+
 async function fetchJson<T>(
   path: string,
   options: FetchOptions = {}
@@ -121,6 +124,56 @@ export async function createProject(
     method: "POST",
     body: payload,
   });
+}
+
+export async function updateCreditAccount(
+  id: string,
+  partial: Partial<
+    Pick<CreditAccount, "label" | "balance" | "consumed" | "expiresAt" | "alertThresholds">
+  >,
+  accessToken?: string
+): Promise<{ data: CreditAccount | null; error?: ApiError }> {
+  return fetchJson<CreditAccount>(`/api/v1/credit-accounts/${id}`, {
+    accessToken,
+    method: "PATCH",
+    body: partial,
+  });
+}
+
+export async function deleteCreditAccount(
+  id: string,
+  accessToken?: string
+): Promise<{ ok: boolean; error?: ApiError }> {
+  const { error } = await fetchJson<null>(`/api/v1/credit-accounts/${id}`, {
+    accessToken,
+    method: "DELETE",
+  });
+  if (error) return { ok: false, error };
+  return { ok: true };
+}
+
+export async function updateProject(
+  id: string,
+  partial: Partial<Pick<Project, "name" | "type" | "providers" | "monthlyEstimateUsd">>,
+  accessToken?: string
+): Promise<{ data: Project | null; error?: ApiError }> {
+  return fetchJson<Project>(`/api/v1/projects/${id}`, {
+    accessToken,
+    method: "PATCH",
+    body: partial,
+  });
+}
+
+export async function deleteProject(
+  id: string,
+  accessToken?: string
+): Promise<{ ok: boolean; error?: ApiError }> {
+  const { error } = await fetchJson<null>(`/api/v1/projects/${id}`, {
+    accessToken,
+    method: "DELETE",
+  });
+  if (error) return { ok: false, error };
+  return { ok: true };
 }
 
 export async function patchSecurityCheck(

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { createProject } from "@/lib/api/client";
+import { createProject, AUTH_TOKEN_ERROR_MESSAGE } from "@/lib/api/client";
 import { createClient, getBrowserAccessToken } from "@/lib/supabase/client";
 import { GlassCard } from "@/components/shared/glass-card";
 import type { CloudProvider, ProjectType } from "@/types/cloud";
@@ -70,7 +70,7 @@ export function ProjectForm() {
       return;
     }
     if (apiError?.status === 401) {
-      setError("Token inválido (401). Verifica SUPABASE_JWT_SECRET en Railway (Legacy JWT Secret).");
+      setError(AUTH_TOKEN_ERROR_MESSAGE);
       return;
     }
     setError(apiError?.message ?? "No se pudo guardar el proyecto.");
