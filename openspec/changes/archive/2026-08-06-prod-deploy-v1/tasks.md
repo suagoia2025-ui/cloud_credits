@@ -28,7 +28,7 @@
 
 ## 6. Verify (operator — post-deploy)
 
-- [ ] 6.1 `GET /health` on Railway returns 200
-- [ ] 6.2 Login on Vercel → dashboard loads from Railway API
-- [ ] 6.3 Create credit account on prod → persists in Supabase DB
-- [ ] 6.4 Two users on prod cannot see each other's data
+- [x] 6.1 `GET /health` on Railway returns 200
+- [x] 6.2 Login on Vercel → dashboard loads from Railway API
+- [x] 6.3 Create credit account on prod → persists in Supabase DB
+- [x] 6.4 Two users on prod cannot see each other's data
