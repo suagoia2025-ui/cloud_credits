@@ -11,6 +11,7 @@ import { SecurityWidget } from "@/components/dashboard/security-widget";
 import { KpiCard } from "@/components/shared/kpi-card";
 import { CreditAccountForm } from "@/components/dashboard/credit-account-form";
 import { ProjectForm } from "@/components/dashboard/project-form";
+import { ProjectCard } from "@/components/dashboard/project-card";
 import { getDashboardDataWithFallback } from "@/lib/api/client";
 import { getAccessToken } from "@/lib/supabase/server";
 
@@ -72,16 +73,7 @@ export default async function DashboardPage() {
         ) : (
           <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {projects.map((project) => (
-              <li
-                key={project.id}
-                className="rounded-xl border border-[var(--glass-border)] bg-[var(--surface-1)] p-4"
-              >
-                <p className="font-medium text-[var(--text-primary)]">{project.name}</p>
-                <p className="mt-1 text-xs text-[var(--text-muted)]">
-                  {project.type} · ${project.monthlyEstimateUsd}/mes ·{" "}
-                  {project.providers.map((p) => p.toUpperCase()).join(", ")}
-                </p>
-              </li>
+              <ProjectCard key={project.id} project={project} />
             ))}
           </ul>
         )}

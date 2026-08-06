@@ -76,6 +76,89 @@ def test_two_users_cannot_read_each_others_credit_accounts(client: TestClient) -
     assert delete_resp.status_code == 204
 
 
+def test_user_cannot_patch_another_users_credit_account(client: TestClient) -> None:
+    user_a = str(uuid.uuid4())
+    user_b = str(uuid.uuid4())
+    external_id = f"iso-patch-{uuid.uuid4().hex[:8]}"
+
+    create_resp = client.post(
+        "/api/v1/credit-accounts",
+        headers=_auth_header(user_a),
+        json={
+            "externalId": external_id,
+            "provider": "aws",
+            "label": "Patch Isolation",
+            "balance": 500,
+            "consumed": 0,
+        },
+    )
+    assert create_resp.status_code == 201, create_resp.text
+
+    patch_b = client.patch(
+        f"/api/v1/credit-accounts/{external_id}",
+        headers=_auth_header(user_b),
+        json={"label": "Hacked"},
+    )
+    assert patch_b.status_code == 404
+
+    patch_a = client.patch(
+        f"/api/v1/credit-accounts/{external_id}",
+        headers=_auth_header(user_a),
+        json={"label": "Updated Label", "balance": 400},
+    )
+    assert patch_a.status_code == 200
+    assert patch_a.json()["label"] == "Updated Label"
+    assert patch_a.json()["balance"] == 400
+
+    client.delete(f"/api/v1/credit-accounts/{external_id}", headers=_auth_header(user_a))
+
+
+def test_user_cannot_delete_another_users_project(client: TestClient) -> None:
+    user_a = str(uuid.uuid4())
+    user_b = str(uuid.uuid4())
+    external_id = f"iso-proj-{uuid.uuid4().hex[:8]}"
+
+    create_resp = client.post(
+        "/api/v1/projects",
+        headers=_auth_header(user_a),
+        json={
+            "externalId": external_id,
+            "name": "Isolation Project",
+            "type": "lab",
+            "providers": ["aws"],
+            "monthlyEstimateUsd": 100,
+        },
+    )
+    assert create_resp.status_code == 201, create_resp.text
+
+    delete_b = client.delete(
+        f"/api/v1/projects/{external_id}",
+        headers=_auth_header(user_b),
+    )
+    assert delete_b.status_code == 404
+
+    patch_b = client.patch(
+        f"/api/v1/projects/{external_id}",
+        headers=_auth_header(user_b),
+        json={"name": "Stolen"},
+    )
+    assert patch_b.status_code == 404
+
+    patch_a = client.patch(
+        f"/api/v1/projects/{external_id}",
+        headers=_auth_header(user_a),
+        json={"name": "Renamed Project", "monthlyEstimateUsd": 75},
+    )
+    assert patch_a.status_code == 200
+    assert patch_a.json()["name"] == "Renamed Project"
+
+    delete_a = client.delete(
+        f"/api/v1/projects/{external_id}",
+        headers=_auth_header(user_a),
+    )
+    assert delete_a.status_code == 204
+
+
 def test_unauthenticated_dashboard_returns_401(client: TestClient) -> None:
     response = client.get("/api/v1/dashboard")
     assert response.status_code == 401
