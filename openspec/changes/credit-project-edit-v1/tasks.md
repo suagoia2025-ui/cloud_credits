@@ -29,7 +29,7 @@
 - [x] 5.1 Local Docker: edit credit account → KPIs update after refresh
 - [x] 5.2 Local Docker: delete project → active project count decreases
 - [x] 5.3 Integration test: PATCH/DELETE isolated by workspace (extend `test_workspace_isolation.py`)
-- [ ] 5.4 Prod smoke (operator): edit + delete on Vercel after redeploy
+- [x] 5.4 Prod smoke (operator): edit + delete on Vercel after redeploy
 
 ## Acceptance criteria
 
