@@ -159,6 +159,48 @@ def test_user_cannot_delete_another_users_project(client: TestClient) -> None:
     assert delete_a.status_code == 204
 
 
+def test_user_cannot_read_or_mutate_another_users_challenges(client: TestClient) -> None:
+    user_a = str(uuid.uuid4())
+    user_b = str(uuid.uuid4())
+    external_id = f"iso-chal-{uuid.uuid4().hex[:8]}"
+
+    create_resp = client.post(
+        "/api/v1/challenges",
+        headers=_auth_header(user_a),
+        json={
+            "externalId": external_id,
+            "title": "AWS Hackathon 2026",
+            "provider": "aws",
+            "category": "hackathon",
+            "status": "applied",
+        },
+    )
+    assert create_resp.status_code == 201, create_resp.text
+
+    list_b = client.get("/api/v1/challenges", headers=_auth_header(user_b))
+    assert list_b.status_code == 200
+    ids_b = {c["id"] for c in list_b.json()}
+    assert external_id not in ids_b
+
+    patch_b = client.patch(
+        f"/api/v1/challenges/{external_id}",
+        headers=_auth_header(user_b),
+        json={"status": "completed"},
+    )
+    assert patch_b.status_code == 404
+
+    delete_b = client.delete(
+        f"/api/v1/challenges/{external_id}",
+        headers=_auth_header(user_b),
+    )
+    assert delete_b.status_code == 404
+
+    list_a = client.get("/api/v1/challenges", headers=_auth_header(user_a))
+    assert external_id in {c["id"] for c in list_a.json()}
+
+    client.delete(f"/api/v1/challenges/{external_id}", headers=_auth_header(user_a))
+
+
 def test_unauthenticated_dashboard_returns_401(client: TestClient) -> None:
     response = client.get("/api/v1/dashboard")
     assert response.status_code == 401

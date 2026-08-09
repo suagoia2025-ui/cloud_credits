@@ -1,4 +1,4 @@
-import type { CreditAccount, CreditProgram, DashboardData, Project } from "@/types/cloud";
+import type { Challenge, CreditAccount, CreditProgram, DashboardData, Project } from "@/types/cloud";
 import { creditPrograms, getDashboardData, getEmptyDashboardData } from "@/lib/data/mock";
 
 function normalizeApiUrl(raw: string | undefined): string | undefined {
@@ -169,6 +169,57 @@ export async function deleteProject(
   accessToken?: string
 ): Promise<{ ok: boolean; error?: ApiError }> {
   const { error } = await fetchJson<null>(`/api/v1/projects/${id}`, {
+    accessToken,
+    method: "DELETE",
+  });
+  if (error) return { ok: false, error };
+  return { ok: true };
+}
+
+export async function getChallenges(
+  accessToken?: string
+): Promise<{ data: Challenge[] | null; error?: ApiError }> {
+  return fetchJson<Challenge[]>("/api/v1/challenges", { accessToken });
+}
+
+export async function createChallenge(
+  payload: Omit<Challenge, "id"> & { externalId?: string },
+  accessToken?: string
+): Promise<{ data: Challenge | null; error?: ApiError }> {
+  return fetchJson<Challenge>("/api/v1/challenges", {
+    accessToken,
+    method: "POST",
+    body: {
+      externalId: payload.externalId,
+      title: payload.title,
+      provider: payload.provider,
+      category: payload.category,
+      status: payload.status,
+      deadline: payload.deadline,
+      officialUrl: payload.officialUrl,
+      notes: payload.notes,
+      programId: payload.programId,
+    },
+  });
+}
+
+export async function updateChallenge(
+  id: string,
+  partial: Partial<Omit<Challenge, "id">>,
+  accessToken?: string
+): Promise<{ data: Challenge | null; error?: ApiError }> {
+  return fetchJson<Challenge>(`/api/v1/challenges/${id}`, {
+    accessToken,
+    method: "PATCH",
+    body: partial,
+  });
+}
+
+export async function deleteChallenge(
+  id: string,
+  accessToken?: string
+): Promise<{ ok: boolean; error?: ApiError }> {
+  const { error } = await fetchJson<null>(`/api/v1/challenges/${id}`, {
     accessToken,
     method: "DELETE",
   });

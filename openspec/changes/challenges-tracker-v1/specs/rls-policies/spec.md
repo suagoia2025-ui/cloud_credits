@@ -1,0 +1,32 @@
+## MODIFIED Requirements
+
+### Requirement: User-facing tables have workspace isolation
+The system SHALL add `workspace_id` UUID foreign key to `credit_accounts`, `projects`, `security_checks`, and **`challenges`** tables.
+
+#### Scenario: Credit account belongs to workspace
+- **WHEN** a credit account row is created via API
+- **THEN** row includes `workspace_id` matching the authenticated user's workspace
+
+#### Scenario: Challenge belongs to workspace
+- **WHEN** a challenge row is created via API
+- **THEN** row includes `workspace_id` matching the authenticated user's workspace
+
+### Requirement: RLS enabled on tenant tables
+PostgreSQL SHALL enable Row-Level Security on `credit_accounts`, `projects`, `security_checks`, and **`challenges`**.
+
+#### Scenario: RLS blocks cross-workspace read
+- **WHEN** session `app.current_workspace_id` is workspace A
+- **THEN** queries return only rows where `workspace_id = A`
+
+#### Scenario: RLS blocks cross-workspace write on challenges
+- **WHEN** user attempts to PATCH a challenge belonging to another workspace
+- **THEN** update affects zero rows and API returns 404
+
+## ADDED Requirements
+
+### Requirement: Integration test for challenge isolation
+The backend SHALL include integration tests verifying two distinct JWT subjects cannot read or mutate each other's challenges.
+
+#### Scenario: Cross-user challenge list isolation
+- **WHEN** user A creates a challenge and user B requests `GET /api/v1/challenges`
+- **THEN** user B's response does not include user A's challenge
