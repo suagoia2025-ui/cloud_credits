@@ -34,11 +34,15 @@ The dashboard SHALL support credit cards for GCP, AWS, Vercel, Railway, and Supa
 - **THEN** each account appears as a card with name, balance, usage percentage, status badge, and edit/delete actions
 
 ### Requirement: Quick actions expose future modules
-The dashboard SHALL provide navigation links to Directory (`/directory`), Deploy Advisor (`/deploy`), and Challenges (`/challenges`). The Deploy Advisor link SHALL route to a functional wizard (not a Coming Soon stub).
+The dashboard SHALL provide navigation links to Directory (`/directory`), Deploy Advisor (`/deploy`), and Challenges (`/challenges`). The Deploy Advisor link SHALL route to a functional wizard (not a Coming Soon stub). The Challenges link SHALL route to a functional tracker (not a Coming Soon stub).
 
 #### Scenario: User clicks deploy quick action
 - **WHEN** user selects the Deploy Advisor quick-action link
 - **THEN** system navigates to `/deploy` and displays the deploy advisor wizard
+
+#### Scenario: User clicks challenges quick action
+- **WHEN** user selects the Challenges quick-action link
+- **THEN** system navigates to `/challenges` and displays the challenges tracker
 
 #### Scenario: User clicks directory quick action
 - **WHEN** user selects the Directory quick-action link
