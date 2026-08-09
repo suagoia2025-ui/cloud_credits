@@ -33,10 +33,10 @@
 ## 6. Verify
 
 - [x] 6.1 Local Docker: run `migrate_v22`, create/edit/delete challenge
-- [ ] 6.2 Local Docker: track from directory prefill works
+- [x] 6.2 Local Docker: track from directory prefill works
 - [x] 6.3 Integration tests pass (`test_workspace_isolation` challenge cases)
 - [x] 6.4 `npm run lint` && `npm run build` pass
-- [ ] 6.5 Prod: run migration on Supabase + redeploy Railway/Vercel + smoke `/challenges`
+- [x] 6.5 Prod: run migration on Supabase + redeploy Railway/Vercel + smoke `/challenges`
 
 ## Acceptance criteria
 
