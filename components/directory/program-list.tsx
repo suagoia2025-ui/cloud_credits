@@ -1,11 +1,12 @@
 "use client";
 
 import { ExternalLink } from "lucide-react";
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import { GlassCard } from "@/components/shared/glass-card";
 import { getProvider, PROVIDERS } from "@/lib/data/providers";
 import { cn } from "@/lib/utils/cn";
-import type { CreditProgram, ProgramType } from "@/types/cloud";
+import type { CreditProgram, ProgramType, ChallengeCategory } from "@/types/cloud";
 
 const typeLabels: Record<ProgramType, string> = {
   "free-tier": "Free Tier",
@@ -24,6 +25,25 @@ const allTypes: ProgramType[] = [
   "referral",
   "event",
 ];
+
+function programTypeToCategory(type: ProgramType): ChallengeCategory {
+  if (type === "education") return "education";
+  if (type === "startup") return "startup";
+  if (type === "event") return "event";
+  if (type === "referral") return "referral";
+  return "other";
+}
+
+function trackHref(program: CreditProgram): string {
+  const params = new URLSearchParams({
+    programId: program.id,
+    title: program.name,
+    provider: program.provider,
+    url: program.officialUrl,
+    category: programTypeToCategory(program.type),
+  });
+  return `/challenges?${params.toString()}`;
+}
 
 export function ProgramList({ programs }: { programs: CreditProgram[] }) {
   const [filter, setFilter] = useState<ProgramType | "all">("all");
@@ -108,15 +128,23 @@ export function ProgramList({ programs }: { programs: CreditProgram[] }) {
                   <p className="mt-2 text-xs text-[var(--text-secondary)]">
                     {program.eligibility}
                   </p>
-                  <a
-                    href={program.officialUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-[var(--accent)] hover:underline"
-                  >
-                    Programa oficial
-                    <ExternalLink className="h-3 w-3" />
-                  </a>
+                  <div className="mt-3 flex flex-wrap items-center gap-3">
+                    <a
+                      href={program.officialUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-xs font-medium text-[var(--accent)] hover:underline"
+                    >
+                      Programa oficial
+                      <ExternalLink className="h-3 w-3" />
+                    </a>
+                    <Link
+                      href={trackHref(program)}
+                      className="text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--accent)]"
+                    >
+                      Track →
+                    </Link>
+                  </div>
                 </GlassCard>
               ))}
             </div>

@@ -2,6 +2,22 @@ export type CloudProvider = "gcp" | "aws" | "vercel" | "railway" | "supabase";
 
 export type ProjectType = "production" | "staging" | "lab" | "security";
 
+export type ChallengeCategory =
+  | "hackathon"
+  | "education"
+  | "startup"
+  | "event"
+  | "referral"
+  | "other";
+
+export type ChallengeStatus =
+  | "interested"
+  | "applied"
+  | "in_progress"
+  | "completed"
+  | "expired"
+  | "skipped";
+
 export type ProgramType =
   | "free-tier"
   | "trial"
@@ -44,6 +60,18 @@ export interface Project {
   type: ProjectType;
   providers: CloudProvider[];
   monthlyEstimateUsd: number;
+}
+
+export interface Challenge {
+  id: string;
+  title: string;
+  provider: CloudProvider;
+  category: ChallengeCategory;
+  status: ChallengeStatus;
+  deadline: string | null;
+  officialUrl: string | null;
+  notes: string | null;
+  programId: string | null;
 }
 
 export interface CreditProgram {

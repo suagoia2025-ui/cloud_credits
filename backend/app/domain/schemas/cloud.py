@@ -124,3 +124,46 @@ class ProjectUpdate(BaseModel):
 
 class SecurityCheckPatch(BaseModel):
     passed: bool
+
+
+ChallengeCategory = Literal[
+    "hackathon", "education", "startup", "event", "referral", "other"
+]
+ChallengeStatus = Literal[
+    "interested", "applied", "in_progress", "completed", "expired", "skipped"
+]
+
+
+class ChallengeResponse(BaseModel):
+    id: str
+    title: str
+    provider: CloudProvider
+    category: ChallengeCategory
+    status: ChallengeStatus
+    deadline: str | None
+    officialUrl: str | None
+    notes: str | None
+    programId: str | None
+
+
+class ChallengeCreate(BaseModel):
+    externalId: str | None = None
+    title: str
+    provider: CloudProvider
+    category: ChallengeCategory
+    status: ChallengeStatus = "interested"
+    deadline: date | None = None
+    officialUrl: str | None = None
+    notes: str | None = None
+    programId: str | None = None
+
+
+class ChallengeUpdate(BaseModel):
+    title: str | None = None
+    provider: CloudProvider | None = None
+    category: ChallengeCategory | None = None
+    status: ChallengeStatus | None = None
+    deadline: date | None = None
+    officialUrl: str | None = None
+    notes: str | None = None
+    programId: str | None = None
