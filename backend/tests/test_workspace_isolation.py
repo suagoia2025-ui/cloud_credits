@@ -204,3 +204,39 @@ def test_user_cannot_read_or_mutate_another_users_challenges(client: TestClient)
 def test_unauthenticated_dashboard_returns_401(client: TestClient) -> None:
     response = client.get("/api/v1/dashboard")
     assert response.status_code == 401
+
+
+def test_user_cannot_see_or_mutate_another_users_billing_connection(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from cryptography.fernet import Fernet
+
+    monkeypatch.setattr(settings, "BILLING_ENCRYPTION_KEY", Fernet.generate_key().decode())
+
+    user_a = str(uuid.uuid4())
+    user_b = str(uuid.uuid4())
+
+    put_a = client.put(
+        "/api/v1/billing/connections/aws",
+        headers=_auth_header(user_a),
+        json={"accessKeyId": "AKIA_TEST", "secretAccessKey": "secret-test"},
+    )
+    assert put_a.status_code == 200, put_a.text
+
+    list_b = client.get("/api/v1/billing/connections", headers=_auth_header(user_b))
+    assert list_b.status_code == 200
+    aws_b = next(item for item in list_b.json() if item["provider"] == "aws")
+    assert aws_b["status"] == "disconnected"
+
+    delete_b = client.delete(
+        "/api/v1/billing/connections/aws",
+        headers=_auth_header(user_b),
+    )
+    assert delete_b.status_code == 404
+
+    list_a = client.get("/api/v1/billing/connections", headers=_auth_header(user_a))
+    aws_a = next(item for item in list_a.json() if item["provider"] == "aws")
+    assert aws_a["status"] == "connected"
+
+    client.delete("/api/v1/billing/connections/aws", headers=_auth_header(user_a))
+

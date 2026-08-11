@@ -84,43 +84,67 @@ export function CreditAccountForm() {
         Nueva cuenta de crédito
       </h3>
       <form onSubmit={handleSubmit} className="mt-3 space-y-3">
-        <select
-          value={provider}
-          onChange={(e) => setProvider(e.target.value as CloudProvider)}
-          className="w-full rounded-lg border border-[var(--glass-border)] bg-[var(--surface-2)] px-3 py-2 text-sm"
-        >
-          {PROVIDERS.map((p) => (
-            <option key={p} value={p}>
-              {p.toUpperCase()}
-            </option>
-          ))}
-        </select>
-        <input
-          placeholder="Etiqueta"
-          required
-          value={label}
-          onChange={(e) => setLabel(e.target.value)}
-          className="w-full rounded-lg border border-[var(--glass-border)] bg-[var(--surface-2)] px-3 py-2 text-sm"
-        />
+        <div className="space-y-1">
+          <label htmlFor="new-credit-provider" className="text-xs font-medium text-[var(--text-muted)]">
+            Proveedor
+          </label>
+          <select
+            id="new-credit-provider"
+            value={provider}
+            onChange={(e) => setProvider(e.target.value as CloudProvider)}
+            className="w-full rounded-lg border border-[var(--glass-border)] bg-[var(--surface-2)] px-3 py-2 text-sm"
+          >
+            {PROVIDERS.map((p) => (
+              <option key={p} value={p}>
+                {p.toUpperCase()}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="space-y-1">
+          <label htmlFor="new-credit-label" className="text-xs font-medium text-[var(--text-muted)]">
+            Etiqueta
+          </label>
+          <input
+            id="new-credit-label"
+            placeholder="Ej. Producción, Prueba…"
+            required
+            value={label}
+            onChange={(e) => setLabel(e.target.value)}
+            className="w-full rounded-lg border border-[var(--glass-border)] bg-[var(--surface-2)] px-3 py-2 text-sm"
+          />
+        </div>
         <div className="grid grid-cols-2 gap-2">
-          <input
-            type="number"
-            step="0.01"
-            min="0"
-            placeholder="Balance"
-            value={balance}
-            onChange={(e) => setBalance(e.target.value)}
-            className="rounded-lg border border-[var(--glass-border)] bg-[var(--surface-2)] px-3 py-2 text-sm"
-          />
-          <input
-            type="number"
-            step="0.01"
-            min="0"
-            placeholder="Consumido"
-            value={consumed}
-            onChange={(e) => setConsumed(e.target.value)}
-            className="rounded-lg border border-[var(--glass-border)] bg-[var(--surface-2)] px-3 py-2 text-sm"
-          />
+          <div className="space-y-1">
+            <label htmlFor="new-credit-balance" className="text-xs font-medium text-[var(--text-muted)]">
+              Saldo restante (USD)
+            </label>
+            <input
+              id="new-credit-balance"
+              type="number"
+              step="0.01"
+              min="0"
+              placeholder="0.00"
+              value={balance}
+              onChange={(e) => setBalance(e.target.value)}
+              className="w-full rounded-lg border border-[var(--glass-border)] bg-[var(--surface-2)] px-3 py-2 text-sm"
+            />
+          </div>
+          <div className="space-y-1">
+            <label htmlFor="new-credit-consumed" className="text-xs font-medium text-[var(--text-muted)]">
+              Consumido (USD)
+            </label>
+            <input
+              id="new-credit-consumed"
+              type="number"
+              step="0.01"
+              min="0"
+              placeholder="0.00"
+              value={consumed}
+              onChange={(e) => setConsumed(e.target.value)}
+              className="w-full rounded-lg border border-[var(--glass-border)] bg-[var(--surface-2)] px-3 py-2 text-sm"
+            />
+          </div>
         </div>
         {error ? (
           <p className="text-sm text-red-500" role="alert">

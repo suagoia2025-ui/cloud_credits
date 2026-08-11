@@ -1,4 +1,12 @@
-import type { Challenge, CreditAccount, CreditProgram, DashboardData, Project } from "@/types/cloud";
+import type {
+  BillingConnectionStatus,
+  BillingSyncResult,
+  Challenge,
+  CreditAccount,
+  CreditProgram,
+  DashboardData,
+  Project,
+} from "@/types/cloud";
 import { creditPrograms, getDashboardData, getEmptyDashboardData } from "@/lib/data/mock";
 
 function normalizeApiUrl(raw: string | undefined): string | undefined {
@@ -10,11 +18,13 @@ function normalizeApiUrl(raw: string | undefined): string | undefined {
 
 const API_URL = normalizeApiUrl(process.env.NEXT_PUBLIC_API_URL);
 const TIMEOUT_MS = 5000;
+const BILLING_SYNC_TIMEOUT_MS = 60_000;
 
 type FetchOptions = {
   accessToken?: string;
   method?: string;
   body?: unknown;
+  timeoutMs?: number;
 };
 
 export type ApiError = {
@@ -24,6 +34,23 @@ export type ApiError = {
 
 export const AUTH_TOKEN_ERROR_MESSAGE =
   "Token inválido (401). Configura SUPABASE_URL en backend/.env (local) o Railway (prod) para JWT Signing Keys.";
+
+const JWT_ERROR_HINTS = [
+  "missing bearer token",
+  "invalid or expired token",
+  "invalid token payload",
+];
+
+export function resolveApiErrorMessage(apiError: ApiError | undefined, fallback: string): string {
+  if (!apiError) return fallback;
+  if (apiError.status === 401) {
+    const detail = apiError.message.toLowerCase();
+    if (JWT_ERROR_HINTS.some((hint) => detail.includes(hint)) || detail === "unauthorized") {
+      return AUTH_TOKEN_ERROR_MESSAGE;
+    }
+  }
+  return apiError.message || fallback;
+}
 
 async function fetchJson<T>(
   path: string,
@@ -37,7 +64,8 @@ async function fetchJson<T>(
   }
 
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  const timeoutMs = options.timeoutMs ?? TIMEOUT_MS;
+  const timeout = setTimeout(() => controller.abort(), timeoutMs);
 
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
@@ -68,8 +96,16 @@ async function fetchJson<T>(
 
     if (response.status === 204) return { data: null };
     return { data: (await response.json()) as T };
-  } catch {
-    return { data: null, error: { message: "No se pudo conectar con la API (red o CORS)." } };
+  } catch (err) {
+    const aborted = err instanceof DOMException && err.name === "AbortError";
+    return {
+      data: null,
+      error: {
+        message: aborted
+          ? "La API tardó demasiado (timeout). Cost Explorer puede tardar ~1 min — intenta de nuevo."
+          : "No se pudo conectar con la API (red o CORS).",
+      },
+    };
   } finally {
     clearTimeout(timeout);
   }
@@ -174,6 +210,47 @@ export async function deleteProject(
   });
   if (error) return { ok: false, error };
   return { ok: true };
+}
+
+export async function getBillingConnections(
+  accessToken?: string
+): Promise<{ data: BillingConnectionStatus[] | null; error?: ApiError }> {
+  return fetchJson<BillingConnectionStatus[]>("/api/v1/billing/connections", { accessToken });
+}
+
+export async function upsertAwsBillingConnection(
+  accessKeyId: string,
+  secretAccessKey: string,
+  accessToken?: string
+): Promise<{ data: BillingConnectionStatus | null; error?: ApiError }> {
+  return fetchJson<BillingConnectionStatus>("/api/v1/billing/connections/aws", {
+    accessToken,
+    method: "PUT",
+    body: { accessKeyId, secretAccessKey },
+  });
+}
+
+export async function deleteBillingConnection(
+  provider: string,
+  accessToken?: string
+): Promise<{ ok: boolean; error?: ApiError }> {
+  const { error } = await fetchJson<null>(`/api/v1/billing/connections/${provider}`, {
+    accessToken,
+    method: "DELETE",
+  });
+  if (error) return { ok: false, error };
+  return { ok: true };
+}
+
+export async function syncBilling(
+  provider: string,
+  accessToken?: string
+): Promise<{ data: BillingSyncResult | null; error?: ApiError }> {
+  return fetchJson<BillingSyncResult>(`/api/v1/billing/sync/${provider}`, {
+    accessToken,
+    method: "POST",
+    timeoutMs: BILLING_SYNC_TIMEOUT_MS,
+  });
 }
 
 export async function getChallenges(

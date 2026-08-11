@@ -51,7 +51,26 @@ export interface CreditAccount {
   consumed: number;
   currency: "USD";
   expiresAt: string | null;
+  lastSyncedAt?: string | null;
   alertThresholds: { warning: number; critical: number };
+}
+
+export type BillingConnectionState = "connected" | "error" | "disconnected";
+
+export interface BillingConnectionStatus {
+  provider: CloudProvider;
+  status: BillingConnectionState;
+  lastSyncedAt: string | null;
+  lastError: string | null;
+  syncAvailable: boolean;
+}
+
+export interface BillingSyncResult {
+  provider: CloudProvider;
+  consumed: number;
+  syncedAt: string;
+  periodStart: string;
+  periodEnd: string;
 }
 
 export interface Project {

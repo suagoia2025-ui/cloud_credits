@@ -1,7 +1,7 @@
-from datetime import date
+from datetime import date, datetime
 from uuid import UUID, uuid4
 
-from sqlalchemy import Date, ForeignKey, Numeric, String, UniqueConstraint
+from sqlalchemy import Date, DateTime, ForeignKey, Numeric, String, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.domain.models.base import Base, TimestampMixin, UUIDMixin
@@ -23,6 +23,7 @@ class CreditAccount(Base, UUIDMixin, TimestampMixin):
     expires_at: Mapped[date | None] = mapped_column(Date, nullable=True)
     warning_threshold: Mapped[int] = mapped_column(default=70)
     critical_threshold: Mapped[int] = mapped_column(default=90)
+    last_synced_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
     workspace: Mapped["Workspace"] = relationship(back_populates="credit_accounts")
     provider: Mapped["Provider"] = relationship(back_populates="credit_accounts")
