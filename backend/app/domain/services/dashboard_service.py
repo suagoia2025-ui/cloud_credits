@@ -38,6 +38,7 @@ def _map_account(account: CreditAccount) -> CreditAccountResponse:
         consumed=float(account.consumed),
         currency="USD",
         expiresAt=account.expires_at.isoformat() if account.expires_at else None,
+        lastSyncedAt=account.last_synced_at.isoformat() if account.last_synced_at else None,
         alertThresholds=AlertThresholds(
             warning=account.warning_threshold,
             critical=account.critical_threshold,

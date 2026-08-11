@@ -33,4 +33,5 @@ fi
 cd "${BACKEND_ROOT}"
 "${PYTHON}" -m app.scripts.migrate_v21
 "${PYTHON}" -m app.scripts.migrate_v22
+"${PYTHON}" -m app.scripts.migrate_v23
 echo "Migration completed against remote database."

@@ -12,6 +12,7 @@ class Settings(BaseSettings):
     SUPABASE_JWT_SECRET: str = ""
     SUPABASE_URL: str = ""
     DEMO_WORKSPACE_OWNER_ID: str = "00000000-0000-0000-0000-000000000001"
+    BILLING_ENCRYPTION_KEY: str = ""
 
     @property
     def allowed_origins_list(self) -> list[str]:

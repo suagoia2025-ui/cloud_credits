@@ -38,9 +38,12 @@ GCP · AWS · Vercel · Railway · Supabase
 
 ### En roadmap
 
-- Motor de decisión de deploy (wizard multi-cloud)
-- Tracker de retos legales y hackathons
-- Integración con APIs de billing en tiempo real (fase 3)
+- Integración con APIs de billing en tiempo real (fase 3 — AWS Cost Explorer en progreso)
+
+### Entregado recientemente
+
+- Motor de decisión de deploy (`/deploy`)
+- Tracker de retos legales (`/challenges`)
 
 Ver [docs/deploy.md](docs/deploy.md) para desplegar en **Vercel + Supabase + Railway** (`backend/railway.toml`, `run_prod.sh`).
 

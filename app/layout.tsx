@@ -21,8 +21,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="es" suppressHydrationWarning>
-      <body className={`${inter.className} ${inter.variable}`}>
+    <html lang="es" className={inter.variable} suppressHydrationWarning>
+      <body className="min-h-screen font-sans antialiased">
         <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>

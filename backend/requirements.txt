@@ -8,3 +8,5 @@ pydantic-settings==2.7.0
 python-dotenv==1.0.1
 structlog==24.4.0
 PyJWT[crypto]==2.10.1
+boto3==1.35.76
+cryptography==44.0.0

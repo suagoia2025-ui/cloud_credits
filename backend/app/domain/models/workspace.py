@@ -17,8 +17,12 @@ class Workspace(Base, UUIDMixin, TimestampMixin):
     projects: Mapped[list["Project"]] = relationship(back_populates="workspace")
     security_checks: Mapped[list["SecurityCheck"]] = relationship(back_populates="workspace")
     challenges: Mapped[list["Challenge"]] = relationship(back_populates="workspace")
+    billing_connections: Mapped[list["BillingConnection"]] = relationship(
+        back_populates="workspace"
+    )
 
 
+from app.domain.models.billing_connection import BillingConnection  # noqa: E402
 from app.domain.models.credit_account import CreditAccount  # noqa: E402
 from app.domain.models.challenge import Challenge  # noqa: E402
 from app.domain.models.project import Project  # noqa: E402

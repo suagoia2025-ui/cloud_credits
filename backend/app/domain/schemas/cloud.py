@@ -25,6 +25,7 @@ class CreditAccountResponse(BaseModel):
     consumed: float
     currency: Literal["USD"]
     expiresAt: str | None
+    lastSyncedAt: str | None = None
     alertThresholds: AlertThresholds
 
 
@@ -167,3 +168,27 @@ class ChallengeUpdate(BaseModel):
     officialUrl: str | None = None
     notes: str | None = None
     programId: str | None = None
+
+
+BillingConnectionState = Literal["connected", "error", "disconnected"]
+
+
+class BillingConnectionStatus(BaseModel):
+    provider: CloudProvider
+    status: BillingConnectionState
+    lastSyncedAt: str | None
+    lastError: str | None
+    syncAvailable: bool
+
+
+class AwsCredentialUpsert(BaseModel):
+    accessKeyId: str
+    secretAccessKey: str
+
+
+class BillingSyncResult(BaseModel):
+    provider: CloudProvider
+    consumed: float
+    syncedAt: str
+    periodStart: str
+    periodEnd: str
